@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>هم‌آهنگ | دنیای موسیقی</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c0b16;color:white;font-family:Tahoma,Arial}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;background:#151326}
+.logo{font-size:27px;color:#c4a5ff;font-weight:bold}
+button{border:0;padding:12px 20px;border-radius:12px;background:#9b65ed;color:white;cursor:pointer}
+.hero{text-align:center;padding:90px 15px;background:linear-gradient(130deg,#241440,#11101d)}
+h1{font-size:45px}
+.hero p{color:#c5badb}
+section{padding:35px 7%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.card{background:#1b192b;padding:18px;border-radius:18px}
+.cover{height:150px;border-radius:14px;background:linear-gradient(135deg,#7948bd,#ed73b9);display:grid;place-items:center;font-size:55px}
+input{padding:12px;border-radius:10px;border:1px solid #444;background:#201d31;color:white;margin:5px;max-width:100%}
+.player{position:fixed;bottom:0;left:0;right:0;background:#211c32;padding:15px;text-align:center}
+a{color:#d8bdff}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">♫ هم‌آهنگ</div>
+<div>
+<button onclick="register()">ثبت‌نام</button>
+<button onclick="login()">ورود</button>
+<button onclick="admin()" id="adminBtn" class="hidden">مدیریت</button>
+</div>
+</header>
+
+<div class="hero">
+<h1>موسیقی، هم‌آهنگ با تو 🎵</h1>
+<p>آهنگ مورد علاقه‌ات را پیدا کن و گوش بده.</p>
+</div>
+
+<section>
+<h2>🎧 آهنگ‌های سایت</h2>
+<input id="search" placeholder="جستجوی آهنگ..." oninput="showSongs()">
+<div class="grid" id="songs"></div>
+</section>
+
+<section id="panel" class="hidden">
+<h2>پنل مدیریت</h2>
+<input id="title" placeholder="نام آهنگ">
+<input id="artist" placeholder="نام خواننده">
+<input id="file" type="file" accept="audio/*">
+<button onclick="addSong()">افزودن آهنگ</button>
+</section>
+
+<div class="player">
+<div id="now">هنوز آهنگی انتخاب نشده</div>
+<audio id="audio" controls style="width:90%"></audio>
+</div>
+
+<script>
+let users=JSON.parse(localStorage.users||"[]");
+let songs=[];
+let isAdmin=false;
+
+function register(){
+let e=prompt("ایمیل:");
+let p=prompt("رمز عبور:");
+if(!e||!p)return;
+if(users.some(u=>u.email===e)){alert("این حساب وجود دارد");return}
+let admin=users.length===0;
+users.push({email:e,password:p,admin});
+localStorage.users=JSON.stringify(users);
+alert(admin?"ثبت‌نام شد! شما مدیر اصلی هستید.":"ثبت‌نام موفق بود.");
+if(admin){isAdmin=true;document.getElementById("adminBtn").classList.remove("hidden");document.getElementById("panel").classList.remove("hidden")}
+}
+function login(){
+let e=prompt("ایمیل:");
+let p=prompt("رمز:");
+let u=users.find(x=>x.email===e&&x.password===p);
+if(!u){alert("اطلاعات اشتباه است");return}
+isAdmin=u.admin;
+alert("خوش آمدید!");
+if(isAdmin){document.getElementById("adminBtn").classList.remove("hidden");document.getElementById("panel").classList.remove("hidden")}
+}
+function admin(){
+if(isAdmin)document.getElementById("panel").classList.toggle("hidden");
+}
+function addSong(){
+if(!isAdmin){alert("دسترسی ندارید");return}
+let t=document.getElementById("title").value;
+let a=document.getElementById("artist").value;
+let f=document.getElementById("file").files[0];
+if(!t||!a||!f)return alert("همه موارد را وارد کن");
+let url=URL.createObjectURL(f);
+songs.push({t,a,url});
+showSongs();
+}
+function showSongs(){
+let q=document.getElementById("search").value.toLowerCase();
+document.getElementById("songs").innerHTML="";
+songs.filter(s=>(s.t+s.a).toLowerCase().includes(q)).forEach(s=>{
+let d=document.createElement("div");
+d.className="card";
+let cover=document.createElement("div");
+cover.className="cover";cover.textContent="♫";
+let h=document.createElement("h3");h.textContent=s.t;
+let p=document.createElement("p");p.textContent=s.a;
+let b=document.createElement("button");b.textContent="پخش";b.onclick=()=>{
+document.getElementById("audio").src=s.url;
+document.getElementById("audio").play();
+document.getElementById("now").textContent=s.t+" - "+s.a;
+};
+let a=document.createElement("a");a.textContent=" دانلود";a.href=s.url;a.download=s.t+".mp3";
+d.append(cover,h,p,b,a);
+document.getElementById("songs").append(d);
+});
+}
+</script>
+</body>
+</html>
